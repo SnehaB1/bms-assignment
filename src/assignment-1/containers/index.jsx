@@ -1,4 +1,5 @@
-import { Button, Card, Col, Form, Icon, Input, Row } from "antd";
+import { NumberOutlined, RightOutlined } from "@ant-design/icons";
+import { Button, Card, Col, Form, Input, Row } from "antd";
 import React from "react";
 import { connect } from "react-redux";
 import { updateList } from "../../actions/assignment-1";
@@ -31,8 +32,11 @@ class Assignment1 extends React.Component {
     this.setState({ arrayList: tempArray });
   }
 
-  hasErrors = (fieldsError) => {
-    return Object.keys(fieldsError).some(field => fieldsError[field]);
+  formRef = React.createRef();
+
+  hasErrors = () => {
+    const form = this.formRef.current;
+    return !!form && form.getFieldsError().some(({ errors }) => errors.length > 0);
   }
 
   updateArrayList = () => {
@@ -79,8 +83,7 @@ class Assignment1 extends React.Component {
     return array.sort(function (a, b) { return a - b });
   }
 
-  handleSubmit = e => {
-    e.preventDefault();
+  handleSubmit = values => {
     const { updateList } = this.props;
     const { arrayList } = this.state;
 
@@ -88,61 +91,52 @@ class Assignment1 extends React.Component {
       return this.filter(function (i) { return a.indexOf(i) < 0; });
     };
 
-    this.props.form.validateFields((err, values) => {
-      if (!err) {
-        // split values
-        const splittedValues = values.inputNumber.split(",");
+    // split values
+    const splittedValues = values.inputNumber.split(",");
 
-        splittedValues.map((item) => {
+    splittedValues.map((item) => {
 
-          //remove if not a number
-          if (isNaN(item)) {
-            this.deleteValueFromArray(splittedValues, item);
-          }
-
-          //code for range
-          if (item.includes("-")) {
-            this.appendValuesBetweenRange(splittedValues, item);
-            this.deleteValueFromArray(splittedValues, item);
-            // return true
-          }
-          return true;
-        });
-
-        // string to number type change
-        for (let j = 0; j < splittedValues.length; j++) {
-          splittedValues[j] = +splittedValues[j];
-        }
-
-        // duplicate Value
-        let duplicateValues = splittedValues.filter(val => arrayList.includes(val));
-        
-        // unique values
-        let uniqueValues = splittedValues.diff(duplicateValues);
-        
-        this.setState({
-          duplicateValues,
-          uniqueValues
-        });
-
-        // add unique values to array
-        uniqueValues.map((item) => {
-          return this.addValueToArray(arrayList, item)
-        })
-
-        // update redux store
-        updateList(arrayList);
-
+      //remove if not a number
+      if (isNaN(item)) {
+        this.deleteValueFromArray(splittedValues, item);
       }
 
+      //code for range
+      if (item.includes("-")) {
+        this.appendValuesBetweenRange(splittedValues, item);
+        this.deleteValueFromArray(splittedValues, item);
+        // return true
+      }
+      return true;
     });
+
+    // string to number type change
+    for (let j = 0; j < splittedValues.length; j++) {
+      splittedValues[j] = +splittedValues[j];
+    }
+
+    // duplicate Value
+    let duplicateValues = splittedValues.filter(val => arrayList.includes(val));
+    
+    // unique values
+    let uniqueValues = splittedValues.diff(duplicateValues);
+    
+    this.setState({
+      duplicateValues,
+      uniqueValues
+    });
+
+    // add unique values to array
+    uniqueValues.map((item) => {
+      return this.addValueToArray(arrayList, item)
+    })
+
+    // update redux store
+    updateList(arrayList);
   };
 
   render() {
     const { arrayList, duplicateValues, uniqueValues } = this.state;
-    const { getFieldDecorator, getFieldsError, getFieldError, isFieldTouched } = this.props.form;
-    // Only show error after a field is touched.
-    const inputNumberError = isFieldTouched('inputNumber') && getFieldError('inputNumber');
 
     return (
       <div>
@@ -154,23 +148,24 @@ class Assignment1 extends React.Component {
         <Row align="middle" className="form-container">
           <Col span={12} offset={6} >
             <Card className="card-container">
-              <Form layout="inline" onSubmit={this.handleSubmit} className="form">
-                <Form.Item validateStatus={inputNumberError ? 'error' : ''} help={inputNumberError || 'E.g. 67, 78, 98-103'}>
-                  {getFieldDecorator('inputNumber', {
-                    rules: [{ required: true, message: 'Please input numbers!' }],
-                  })(
-                    <Input
-                      prefix={<Icon type="number" style={{ color: 'rgba(0,0,0,.25)' }} />}
-                      placeholder="Input Numbers"
-
-                    />,
-                  )}
+              <Form name="assgn1" ref={this.formRef} layout="inline" onFinish={this.handleSubmit} className="form">
+                <Form.Item
+                  name="inputNumber"
+                  rules={[{ required: true, message: 'Please input numbers!' }]}
+                  extra="E.g. 67, 78, 98-103"
+                >
+                  <Input
+                    prefix={<NumberOutlined style={{ color: 'rgba(0,0,0,.25)' }} />}
+                    placeholder="Input Numbers"
+                  />
                 </Form.Item>
-                <Form.Item>
-                  <Button type="primary" htmlType="submit" disabled={this.hasErrors(getFieldsError())}>
-                    GO
-                    <Icon type="right" />
-                  </Button>
+                <Form.Item shouldUpdate>
+                  {() => (
+                    <Button type="primary" htmlType="submit" disabled={this.hasErrors()}>
+                      GO
+                      <RightOutlined />
+                    </Button>
+                  )}
                 </Form.Item>
               </Form>
 
@@ -219,6 +214,4 @@ const mapDispatchToProps = (dispatch) => {
   };
 };
 
-const AssignmentForm1 = Form.create({ name: 'assgn1' })(Assignment1);
-
-export default connect(mapStateToProps, mapDispatchToProps)(AssignmentForm1);
+export default connect(mapStateToProps, mapDispatchToProps)(Assignment1);

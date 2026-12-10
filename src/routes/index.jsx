@@ -11,7 +11,7 @@ class BasicRoutes extends React.PureComponent {
     render() {
 
         return (
-            <BrowserRouter basename={process.env.PUBLIC_URL}>
+            <BrowserRouter basename={import.meta.env.BASE_URL}>
                 <Route exact path={rootPath} component={App} />
                 <Route path={assignment1} component={Assignment1} />
                 <Route path={assignment2} component={Assignment2} />

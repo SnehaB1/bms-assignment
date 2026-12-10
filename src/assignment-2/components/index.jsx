@@ -1,4 +1,5 @@
-import { Col, Icon, Row } from "antd";
+import { Col, Row } from "antd";
+import Icon, { CloseOutlined } from "@ant-design/icons";
 import moment from "moment";
 import React from "react";
 import { connect } from "react-redux";
@@ -86,7 +87,7 @@ class TrailerColumn extends React.Component {
             ?
             <div className="trailer-row">
               <div className="close" onClick={() => hideTrailer()}>
-                <Icon type="close" className="icon-close" />
+                <CloseOutlined className="icon-close" />
               </div>
               <div
                 className="iframe-col"
@@ -120,7 +121,7 @@ class TrailerColumn extends React.Component {
 
                 <Row>
                   <Col span={12} >
-                    <Row type={"flex"}>
+                    <Row>
                       <Col>
                         <Icon component={LikeSVG} className="trailer-info-like" />
                       </Col>
@@ -131,7 +132,7 @@ class TrailerColumn extends React.Component {
                     </Row>
                   </Col>
                   <Col span={12}>
-                    <Row type={"flex"}>
+                    <Row>
                       <Col>
                         <Icon component={CalendarSVG} className="trailer-info-calendar" />
                       </Col>

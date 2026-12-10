@@ -1,4 +1,5 @@
 import React from 'react';
+import logo from "./images/bookmyshow.webp";
 import { connect } from "react-redux";
 import { assignment1, assignment2 } from './constants';
 import './App.css';
@@ -22,7 +23,7 @@ class App extends React.Component {
     return (
       <div className="App">
         <header className="App-header">
-          <img src={require("./images/bookmyshow.webp")} className="App-logo" alt="logo" />
+          <img src={logo} className="App-logo" alt="logo" />
           <h2>Assignment</h2>
           <div>
             <button className={"select-button"} onClick={() => this.props.history.push(assignment1)}>Assignment #1</button>
